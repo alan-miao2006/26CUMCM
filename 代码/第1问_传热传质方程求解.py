@@ -88,8 +88,53 @@ with pd.ExcelWriter(data_dir/"第1问_数值检查.xlsx",engine="openpyxl") as w
     ws.freeze_panes="A2"; ws.column_dimensions["A"].width=42; ws.column_dimensions["B"].width=28
 plt.rcParams["font.sans-serif"]=["Microsoft YaHei","SimHei","DejaVu Sans"]; plt.rcParams["axes.unicode_minus"]=False
 colors=["#4472C4","#ED7D31","#70AD47","#A5A5A5","#FFC000","#5B9BD5","#264478"]
-for values,ylabel,file in [(fT,"药材温度/°C","第1问_温度径向分布图.png"),(fC,"药材水分浓度/(kg/kg)","第1问_水分浓度径向分布图.png")]:
-    fig,ax=plt.subplots(figsize=(7,4.5))
-    for color,targ in zip(colors,paper_t): ax.plot(fr*100,values[int(targ/.5)],color=color,marker="o",markersize=3.5,label=f"{targ} s")
-    ax.set_xlabel("到药材中心的距离/cm"); ax.set_ylabel(ylabel); ax.grid(True,color="#D9E2F3",linewidth=.6,alpha=.65); ax.legend(frameon=False,ncol=2); ax.tick_params(direction="in"); fig.tight_layout(); fig.savefig(data_dir/file,dpi=300,facecolor="white"); plt.close(fig)
+# 三维时间-径向位置-物理量曲面图，绘图风格参考用户提供的示例。
+from mpl_toolkits.mplot3d import Axes3D  # noqa: F401
+from matplotlib import cm
+for values, zlabel, file, cmap_name in [
+    (fT, "温度/°C", "第1问_温度三维分布图.png", "jet"),
+    (fC, "水分浓度kg/kg", "第1问_水分浓度三维分布图.png", "GnBu"),
+]:
+    # 使用全部时间层和径向节点，横轴时间、纵轴r、竖轴为场变量。
+    tt, rr = np.meshgrid(ft, fr * 100, indexing="ij")
+    fig = plt.figure(figsize=(8.5, 6.2))
+    ax = fig.add_subplot(111, projection="3d")
+    surface = ax.plot_surface(tt, rr, values, cmap=cmap_name, linewidth=0,
+                              antialiased=True, rcount=220, ccount=41)
+    ax.set_xlabel("时间/s", labelpad=8)
+    ax.set_ylabel("径向位置 r/cm", labelpad=8)
+    ax.set_zlabel(zlabel, labelpad=8)
+    # 水分梯度主要集中在表面附近，采用更正面的径向视角突出该变化。
+    if "水分" in file:
+        ax.view_init(elev=24, azim=38)
+    else:
+        ax.view_init(elev=28, azim=-62)
+    ax.set_xlim(0, 1800); ax.set_ylim(0, 2)
+    ax.tick_params(axis="both", labelsize=9)
+    cbar = fig.colorbar(surface, ax=ax, shrink=0.68, aspect=18, pad=0.12)
+    cbar.set_label(zlabel)
+    cbar.outline.set_linewidth(0.6)
+    fig.tight_layout()
+    fig.savefig(data_dir / file, dpi=300, facecolor="white")
+    plt.close(fig)
 assert Tout.shape==(1801,21) and Cout.shape==(1801,21)
+
+# 按参考图风格输出径向分布图：细实线、无标记、无网格、右上角图例。
+line_colors = ["#2E86C1", "#E67E22", "#F1B514", "#8E44AD", "#58A65C", "#16A085", "#C0392B"]
+for values, ylabel, filename in [
+    (fT, "温度/°C", "第1问_温度径向分布图.png"),
+    (fC, "水分浓度/(kg/kg)", "第1问_水分浓度径向分布图.png"),
+]:
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    for color, target in zip(line_colors, paper_t):
+        ax.plot(fr * 100, values[int(target / 0.5)], color=color, linewidth=1.25, label=f"{target} s")
+    ax.set_xlabel("到药材中心的距离/cm")
+    ax.set_ylabel(ylabel)
+    ax.set_xlim(0, 2)
+    ax.tick_params(direction="in")
+    ax.legend(loc="lower left", frameon=True, fancybox=False, framealpha=1,
+              edgecolor="black", facecolor="white", fontsize=8.5,
+              borderpad=.45, labelspacing=.4, handlelength=2.2)
+    fig.tight_layout()
+    fig.savefig(data_dir / filename, dpi=300, facecolor="white")
+    plt.close(fig)
