@@ -297,6 +297,22 @@ def main():
     plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
     plt.rcParams["axes.unicode_minus"] = False
     for variable, info in plot_data.items():
+        # 拟合前原始观测散点图：仅显示附件一数据，便于观察数据分布。
+        fig, ax = plt.subplots(figsize=(7.2, 4.6))
+        ax.scatter(info["t_sec"] / 3600, info["y_all"], s=22,
+                   color="#FFC000", edgecolors="#9C6500", linewidths=.35,
+                   label="附件一原始数据")
+        ax.set_xlabel("时间/h")
+        ax.set_ylabel("烘房温度/°C" if variable == "温度" else "烘房水分浓度/(kg/kg)")
+        ax.set_xlim(0, 3)
+        ax.grid(True, color="#D9E2F3", linewidth=.6, alpha=.7)
+        ax.tick_params(direction="in")
+        ax.legend(frameon=True, fancybox=False, framealpha=1,
+                  edgecolor="black", facecolor="white", fontsize=9)
+        fig.tight_layout()
+        fig.savefig(DATA_DIR / f"问题二_{variable}拟合前散点图.png", dpi=300, facecolor="white")
+        plt.close(fig)
+
         fig, ax = plt.subplots(figsize=(7.2, 4.6))
         ax.scatter(info["t_sec"] / 3600, info["y_all"], s=18, color="#FFC000", edgecolors="#9C6500", linewidths=.35, label="附件一数据")
         dense_t = np.linspace(0, info["critical_sec"], 1000)
