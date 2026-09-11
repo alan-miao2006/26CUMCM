@@ -317,6 +317,37 @@ def main():
         fig.tight_layout()
         fig.savefig(DATA_DIR/f"第2问_药材{name}变化图.png", dpi=300, facecolor="white")
         plt.close(fig)
+
+    # 半圆柱截面分布：六个报告时刻各用一个子图，径向结果关于中心轴镜像展开。
+    r_out = np.arange(21) * OUTPUT_DR
+    xy = np.linspace(-R, R, 241)
+    xx, yy = np.meshgrid(xy, xy)
+    rr = np.sqrt(xx**2 + yy**2)
+    mask = (rr <= R) & (yy >= 0)
+    for name, values, unit, cmap in [("温度", T, "温度/°C", "YlOrRd"),
+                                      ("水分浓度", C, "水分浓度/(kg/kg)", "YlGnBu")]:
+        fig, axes = plt.subplots(2, 3, figsize=(12.0, 4.5))
+        fig.subplots_adjust(left=0.045, right=0.905, bottom=0.11, top=0.97,
+                            wspace=0.18, hspace=0.32)
+        levels = np.linspace(float(values[PAPER_TIMES].min()), float(values[PAPER_TIMES].max()), 24)
+        contour = None
+        for ax, ti in zip(axes.flat, PAPER_TIMES):
+            radial = np.interp(np.clip(rr, 0, R), r_out, values[ti, :])
+            field = np.where(mask, radial, np.nan)
+            contour = ax.contourf(xx * 100, yy * 100, field, levels=levels, cmap=cmap)
+            ax.contour(xx * 100, yy * 100, field, levels=levels[::4], colors="#4472C4", linewidths=.35, alpha=.7)
+            ax.set_aspect("equal")
+            ax.set_xlim(-2.05, 2.05); ax.set_ylim(0, 2.05)
+            ax.set_xlabel("横向距离/cm", fontsize=9)
+            ax.set_ylabel("高度/cm", fontsize=9)
+            ax.text(0.04, 0.86, f"t={ti/3600:.1f} h", transform=ax.transAxes,
+                    fontsize=10, color="black", bbox=dict(facecolor="white", edgecolor="none", alpha=.75, pad=1.5))
+            ax.tick_params(direction="in", labelsize=8)
+        cbar = fig.colorbar(contour, ax=axes.ravel().tolist(), shrink=.98, pad=.008,
+                            fraction=.028)
+        cbar.set_label(unit)
+        fig.savefig(DATA_DIR / f"第2问_{name}半圆柱截面分布图.png", dpi=300, facecolor="white")
+        plt.close(fig)
     print("3 h中心及表面温度/°C：", np.round(T[-1, [0, -1]], 4))
     print("3 h中心及表面水分浓度/(kg/kg)：", np.round(C[-1, [0, -1]], 4))
 
