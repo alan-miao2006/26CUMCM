@@ -347,14 +347,15 @@ def main():
         ax.legend(loc="upper left", frameon=True, fancybox=False, edgecolor="black", facecolor="white", fontsize=8.5)
         inset = ax.inset_axes([.52, .36, .44, .57])
         lo, hi = max(0, i - 3), min(len(info["t_sec"]), i + WINDOW + 3)
-        inset.plot(info["t_sec"][lo:hi] / 3600, info["rate"][lo:hi] * 100,
+        inset.plot(info["t_sec"][lo:hi], info["rate"][lo:hi] * 100,
                    color="#4472C4", linewidth=1.1)
-        inset.scatter(info["t_sec"][i:i+WINDOW] / 3600, info["rate"][i:i+WINDOW] * 100,
+        inset.scatter(info["t_sec"][i:i+WINDOW], info["rate"][i:i+WINDOW] * 100,
                       color="#FFC000", edgecolors="#9C6500", linewidths=.35, s=30, zorder=3)
         inset.axhline(THRESHOLD * 100, color="black", linestyle="--", linewidth=.8)
-        inset.axvline(info["critical_sec"] / 3600, color="#888888", linestyle=":", linewidth=.8)
+        inset.axvline(info["critical_sec"], color="#888888", linestyle=":", linewidth=.8)
         inset.set_ylim(0, max(THRESHOLD * 100 * 1.4, float(np.max(info["rate"][lo:hi])) * 110))
-        inset.set_xlabel("时间/h", fontsize=8)
+        inset.set_xlabel("时间/s", fontsize=8)
+        inset.ticklabel_format(axis="x", style="plain", useOffset=False)
         inset.set_ylabel("接近率/%", fontsize=8)
         inset.tick_params(direction="in", labelsize=7)
         inset.grid(True, color="#E5E5E5", linewidth=.4)
